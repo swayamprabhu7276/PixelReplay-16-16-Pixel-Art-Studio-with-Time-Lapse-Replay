@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelReplay – 16×16 Pixel Art Studio</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <span class="logo-cell logo-c1"></span>
+          <span class="logo-cell logo-c2"></span>
+          <span class="logo-cell logo-c2"></span>
+          <span class="logo-cell logo-c3"></span>
+          <span class="logo-cell logo-c1"></span>
+          <span class="logo-cell logo-c3"></span>
+          <span class="logo-cell logo-c3"></span>
+          <span class="logo-cell logo-c1"></span>
+          <span class="logo-cell logo-c2"></span>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">PixelReplay</h1>
+          <p class="brand-subtitle">16×16 Pixel Art Studio</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="save-indicator" id="save-status" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="save-status-text">Saved</span>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          id="export-svg-btn"
+          title="Export artwork as SVG"
+          aria-label="Export artwork as SVG"
+        >
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Export SVG</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-danger"
+          id="clear-board-btn"
+          title="Clear the entire 16×16 board"
+          aria-label="Clear Board"
+        >
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            <path d="M10 11v6" />
+            <path d="M14 11v6" />
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+          </svg>
+          <span>Clear Board</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Studio Workspace -->
+    <main class="studio-layout">
+      <!-- Left Panel: Tools & Colour Palette -->
+      <aside class="panel tools-panel" aria-label="Drawing Tools and Colour Palette">
+        <section class="panel-section">
+          <div class="section-header">
+            <h2 class="section-title">Tools</h2>
+            <span class="badge" id="active-tool-badge">Brush</span>
+          </div>
+
+          <div class="tool-grid" role="group" aria-label="Drawing tools">
+            <button
+              type="button"
+              class="tool-btn is-active"
+              id="tool-brush"
+              data-tool="brush"
+              title="Brush Tool (Draw pixels)"
+              aria-pressed="true"
+            >
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 19l7-7 3 3-7 7-3-3z" />
+                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+                <path d="M2 2l7.586 7.586" />
+              </svg>
+              <span>Brush</span>
+            </button>
+
+            <button
+              type="button"
+              class="tool-btn"
+              id="tool-eraser"
+              data-tool="eraser"
+              title="Eraser Tool (Remove pixel colour)"
+              aria-pressed="false"
+            >
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.4 2.8c.8-.8 2-.8 2.8 0L21.2 7.8c.8.8.8 2 0 2.8L11.8 20" />
+                <path d="M6 11l7 7" />
+              </svg>
+              <span>Eraser</span>
+            </button>
+
+            <button
+              type="button"
+              class="tool-btn"
+              id="tool-bucket"
+              data-tool="bucket"
+              title="Paint Bucket (Flood fill connected pixels)"
+              aria-pressed="false"
+            >
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 11l-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11z" />
+                <path d="M5 2l5 5" />
+                <path d="M20 14c1.5 1.8 2 3 2 4a2 2 0 0 1-4 0c0-1 .5-2.2 2-4z" />
+              </svg>
+              <span>Fill</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-header">
+            <h2 class="section-title">Active Colour</h2>
+            <code class="hex-readout" id="current-color-hex">#8B5CF6</code>
+          </div>
+
+          <div class="active-color-row">
+            <div class="active-color-preview" id="active-color-preview" aria-label="Currently selected colour"></div>
+            <label class="custom-picker-label" for="custom-color-picker">
+              <span>Custom</span>
+              <input
+                type="color"
+                id="custom-color-picker"
+                value="#8B5CF6"
+                aria-label="Choose custom colour"
+                title="Choose custom colour"
+              />
+            </label>
+          </div>
+
+          <div class="palette-grid" id="color-palette" role="group" aria-label="Predefined colour palette">
+            <!-- Populated via JS or static buttons -->
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center: 16x16 Drawing Canvas Grid -->
+      <section class="canvas-workspace" aria-label="16 by 16 Pixel Drawing Grid">
+        <div class="canvas-frame">
+          <div
+            class="pixel-grid"
+            id="pixel-grid"
+            role="grid"
+            aria-label="16 by 16 pixel art grid"
+          ></div>
+        </div>
+
+        <div class="workspace-meta" aria-label="Canvas statistics">
+          <span class="meta-item">Grid: <strong>16 × 16</strong></span>
+          <span class="meta-divider" aria-hidden="true">•</span>
+          <span class="meta-item">Pixels: <strong>256</strong></span>
+          <span class="meta-divider" aria-hidden="true">•</span>
+          <span class="meta-item">Operations: <strong id="ops-count">0</strong></span>
+          <span class="meta-divider" aria-hidden="true">•</span>
+          <span class="meta-item">Speed: <strong id="meta-speed">1×</strong></span>
+        </div>
+      </section>
+
+      <!-- Right Panel: History & Time-Lapse Replay -->
+      <aside class="panel controls-panel" aria-label="History and Time-Lapse Replay Controls">
+        <section class="panel-section">
+          <div class="section-header">
+            <h2 class="section-title">History</h2>
+            <span class="shortcut-hint">Ctrl+Z / Ctrl+Y</span>
+          </div>
+
+          <div class="history-actions">
+            <button
+              type="button"
+              class="btn btn-control"
+              id="undo-btn"
+              disabled
+              title="Undo last stroke (Ctrl+Z)"
+              aria-label="Undo"
+            >
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7v6h6" />
+                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+              </svg>
+              <span>Undo</span>
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-control"
+              id="redo-btn"
+              disabled
+              title="Redo stroke (Ctrl+Y or Ctrl+Shift+Z)"
+              aria-label="Redo"
+            >
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 7v6h-6" />
+                <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7" />
+              </svg>
+              <span>Redo</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-header">
+            <h2 class="section-title">Time-Lapse Replay</h2>
+            <span class="replay-badge" id="replay-status-badge">Ready</span>
+          </div>
+
+          <p class="replay-description" id="replay-status-text" role="status" aria-live="polite">
+            Draw on the grid to record strokes for replay.
+          </p>
+
+          <button
+            type="button"
+            class="btn btn-primary btn-full"
+            id="replay-btn"
+            disabled
+            title="Replay drawing from a blank grid"
+            aria-label="Play Time-Lapse Replay"
+          >
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4" />
+            </svg>
+            <span id="replay-btn-label">Replay Artwork</span>
+          </button>
+
+          <div class="speed-control">
+            <span class="speed-label">Playback Speed</span>
+            <div class="speed-buttons" role="group" aria-label="Replay speed selector">
+              <button type="button" class="speed-btn is-active" data-speed="1" aria-pressed="true">1×</button>
+              <button type="button" class="speed-btn" data-speed="2" aria-pressed="false">2×</button>
+              <button type="button" class="speed-btn" data-speed="4" aria-pressed="false">4×</button>
+            </div>
+          </div>
+
+          <div class="replay-progress-track" aria-hidden="true">
+            <div class="replay-progress-bar" id="replay-progress-bar"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Clear Board Confirmation Modal -->
+  <div class="modal-backdrop" id="clear-modal" hidden role="dialog" aria-modal="true" aria-labelledby="clear-modal-title">
+    <div class="modal-panel">
+      <h2 class="modal-title" id="clear-modal-title">Clear the drawing board?</h2>
+      <p class="modal-body">
+        This will permanently erase all 256 pixels, your Undo/Redo history, and the recorded replay timeline.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-control" id="cancel-clear-btn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-clear-btn">Clear Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
